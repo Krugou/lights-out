@@ -11,6 +11,7 @@
 
 - `src/puzzle.ts`: board rules, solver, level generator. Pure, no DOM. Tested in `test/`.
 - `src/main.ts`: game state, rendering, input.
+- `src/i18n.ts`: all interface text, in English and Finnish.
 - `src/audio.ts`: Web Audio sounds.
 - `src/storage.ts`: `localStorage` progress, under `lights-out:v1`.
 
@@ -18,4 +19,5 @@
 
 - Levels are seeded by level number and mode. Changing the generator or `difficulty()` changes existing boards and invalidates saved best scores, so bump the storage key if you do.
 - Par is the true minimum number of taps, and every level must be solvable.
+- Every user-facing string goes in `src/i18n.ts` in both languages.
 - No runtime dependencies.

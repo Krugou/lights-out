@@ -9,7 +9,9 @@ A minimalist logic puzzle. Tapping a tile flips it and its orthogonal neighbors.
 
 Levels grow from 3×3 to 6×6. Every one is solvable, and par is the true minimum. Runs that use hints don't set a best score.
 
-Keyboard: arrow keys and Enter to play, `U` undo, `R` restart, `H` hints, `M` sound.
+Keyboard: arrow keys and Enter to play, `U` undo, `R` restart, `H` hints, `M` sound, `L` language.
+
+Available in English and Finnish. The first visit follows the browser's language.
 
 ## Develop
 

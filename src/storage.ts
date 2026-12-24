@@ -1,3 +1,4 @@
+import { detectLang, type Lang } from './i18n.ts';
 import type { Mode } from './puzzle.ts';
 
 export interface Track {
@@ -11,6 +12,7 @@ export interface Track {
 
 export interface Save {
   mode: Mode;
+  lang: Lang;
   sound: boolean;
   hints: boolean;
   tracks: Record<Mode, Track>;
@@ -36,6 +38,7 @@ export function load(): Save {
   }
   return {
     mode: raw?.mode === 'chain' ? 'chain' : 'classic',
+    lang: raw?.lang === 'fi' || raw?.lang === 'en' ? raw.lang : detectLang(),
     sound: raw?.sound !== false,
     hints: raw?.hints === true,
     tracks: { classic: readTrack(raw?.tracks?.classic), chain: readTrack(raw?.tracks?.chain) },

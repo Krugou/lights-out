@@ -1,5 +1,6 @@
 import './style.css';
 import { playChime, playClick } from './audio.ts';
+import { applyLang, strings } from './i18n.ts';
 import { affected, createLevel, isSolved, solve, tap, type Board, type Level, type Mode } from './puzzle.ts';
 import { load, store } from './storage.ts';
 
@@ -14,16 +15,13 @@ const undoBtn = $<HTMLButtonElement>('undo');
 const restartBtn = $<HTMLButtonElement>('restart');
 const hintBtn = $<HTMLButtonElement>('hint');
 const soundBtn = $<HTMLButtonElement>('sound');
+const langBtn = $<HTMLButtonElement>('lang');
 const modeBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-mode]')];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const FLIP_MS = 240;
 const HINT_DELAY_MS = 450;
 const HINT_MS = 1500;
-const STATE_NAMES: Record<Mode, string[]> = {
-  classic: ['off', 'on'],
-  chain: ['off', 'amber', 'ember'],
-};
 
 const save = load();
 let level: Level;
@@ -34,6 +32,7 @@ let cleared = false;
 let tiles: HTMLButtonElement[] = [];
 let hintTimer = 0;
 
+const words = () => strings[save.lang];
 const track = () => save.tracks[save.mode];
 
 function startLevel(): void {
@@ -152,6 +151,14 @@ function advance(): void {
   tiles[0].focus({ preventScroll: true });
 }
 
+/** Translates the page; the button names the language it switches to. */
+function setLang(): void {
+  applyLang(save.lang);
+  const other = save.lang === 'fi' ? 'en' : 'fi';
+  langBtn.lang = other;
+  $('lang-name').textContent = other === 'fi' ? 'Suomi' : 'English';
+}
+
 function setMode(mode: Mode): void {
   if (mode === save.mode) return;
   save.mode = mode;
@@ -173,26 +180,25 @@ function queueHint(): void {
 }
 
 function renderMessage(): void {
+  const s = words();
   const moves = history.length;
   let text = '';
   if (cleared) {
-    const over = moves - level.par;
-    text = `Cleared in ${moves}, ${over === 0 ? 'on par' : `${over} over par`}.`;
-    if (hinted) text += ' Hints used, so no best score.';
+    text = s.cleared(moves, moves - level.par);
+    if (hinted) text += ` ${s.clearedWithHints}`;
   } else if (hinted) {
-    text = 'Hints used. This run won’t set a best score.';
-  } else if (moves === 0 && save.mode === 'chain') {
-    text = 'Each tap moves a tile and its neighbors along: amber, ember, off.';
+    text = s.hinted;
   } else if (moves === 0) {
-    text = 'A tap flips a tile and its neighbors. Turn them all off.';
+    text = s.intro[save.mode];
   }
   if (messageEl.textContent !== text) messageEl.textContent = text;
 }
 
 function render(): void {
   const t = track();
-  const names = STATE_NAMES[save.mode];
-  $('level').textContent = `Level ${level.number}`;
+  const s = words();
+  const names = s.states[save.mode];
+  $('level').textContent = s.level(level.number);
   $('size').textContent = `${level.size} × ${level.size}`;
   $('moves').textContent = String(history.length);
   $('par').textContent = String(level.par);
@@ -208,7 +214,7 @@ function render(): void {
   modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === save.mode)));
   tiles.forEach((tile, i) => {
     const row = Math.floor(i / level.size) + 1;
-    tile.setAttribute('aria-label', `Row ${row}, column ${(i % level.size) + 1}, ${names[board[i]]}`);
+    tile.setAttribute('aria-label', s.tile(row, (i % level.size) + 1, names[board[i]]));
     tile.setAttribute('aria-disabled', String(cleared));
   });
   renderMessage();
@@ -230,6 +236,12 @@ soundBtn.addEventListener('click', () => {
   store(save);
   render();
   if (save.sound) playClick(true);
+});
+langBtn.addEventListener('click', () => {
+  save.lang = save.lang === 'fi' ? 'en' : 'fi';
+  store(save);
+  setLang();
+  render();
 });
 modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode)));
 
@@ -259,7 +271,8 @@ document.addEventListener('keydown', (event) => {
     }
     return;
   }
-  ({ u: undoBtn, r: restartBtn, h: hintBtn, m: soundBtn })[key]?.click();
+  ({ u: undoBtn, r: restartBtn, h: hintBtn, m: soundBtn, l: langBtn })[key]?.click();
 });
 
+setLang();
 startLevel();
