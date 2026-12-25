@@ -15,6 +15,7 @@ const en = {
     restart: 'Restart',
     hints: 'Hints',
     sound: 'Sound',
+    resetScores: 'Reset scores',
   },
   /** Accessible names, applied to elements with a matching data-i18n-label attribute. */
   labels: {
@@ -29,6 +30,7 @@ const en = {
     classic: 'A tap flips a tile and its neighbors. Turn them all off.',
     chain: 'Each tap moves a tile and its neighbors along: amber, ember, off.',
   } as Record<Mode, string>,
+  resetConfirm: 'Reset your best move counts in both modes? Unlocked levels stay open.',
   level: (n: number) => `Level ${n}`,
   tile: (row: number, column: number, state: string) => `Row ${row}, column ${column}, ${state}`,
   cleared: (moves: number, over: number) =>
@@ -49,6 +51,7 @@ const fi: typeof en = {
     restart: 'Alusta',
     hints: 'Vihjeet',
     sound: 'Ääni',
+    resetScores: 'Nollaa tulokset',
   },
   labels: {
     mode: 'Pelimuoto',
@@ -62,6 +65,7 @@ const fi: typeof en = {
     classic: 'Napautus kääntää laatan ja sen naapurit. Sammuta kaikki.',
     chain: 'Napautus vie laattaa ja naapureita: meripihka, hiillos, sammunut.',
   },
+  resetConfirm: 'Nollataanko molempien pelimuotojen parhaat siirtomäärät? Avatut tasot säilyvät.',
   level: (n) => `Taso ${n}`,
   tile: (row, column, state) => `Rivi ${row}, sarake ${column}, ${state}`,
   cleared: (moves, over) =>

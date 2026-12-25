@@ -243,6 +243,13 @@ langBtn.addEventListener('click', () => {
   setLang();
   render();
 });
+$('reset-scores').addEventListener('click', () => {
+  if (!confirm(words().resetConfirm)) return;
+  save.tracks.classic.best = {};
+  save.tracks.chain.best = {};
+  store(save);
+  render();
+});
 modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode)));
 
 boardEl.addEventListener('keydown', (event) => {
